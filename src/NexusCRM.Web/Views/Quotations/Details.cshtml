@@ -1,0 +1,94 @@
+@model NexusCRM.Application.Common.Models.QuotationDto
+@{
+    ViewData["Title"] = "Detail Quotation";
+}
+
+<div class="nx-card">
+    <!-- HEADER: Judul & Tombol Aksi -->
+    <div class="d-flex justify-content-between align-items-start mb-4 pb-3" style="border-bottom: 1px solid #E3E9F2;">
+        <div>
+            <h2 class="m-0 text-navy fw-bold">@Model.QuotationNumber</h2>
+            <p class="text-muted mb-0 mt-1">Dibuat pada: @Model.IssueDate.ToString("dd MMMM yyyy")</p>
+        </div>
+        <div class="text-end">
+            <!-- Badge Status -->
+            <span class="nx-badge @(Model.Status == NexusCRM.Domain.Enums.QuotationStatus.Accepted ? "nx-badge-active" : Model.Status == NexusCRM.Domain.Enums.QuotationStatus.Rejected ? "nx-badge-inactive" : "nx-badge-prospect")" style="font-size: 0.9rem; padding: 6px 12px;">
+                Status: @Model.Status
+            </span>
+            
+            <!-- Tombol Aksi Berdasarkan Status -->
+            <div class="mt-3 d-flex justify-content-end gap-2">
+                @if (Model.Status == NexusCRM.Domain.Enums.QuotationStatus.Draft)
+                {
+                    <form asp-action="UpdateStatus" asp-route-id="@Model.Id" asp-route-status="Sent" method="post" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nx-btn nx-btn-outline" style="padding:6px 12px; font-size:0.85rem;">Tandai Terkirim</button>
+                    </form>
+                    <form asp-action="UpdateStatus" asp-route-id="@Model.Id" asp-route-status="Accepted" method="post" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nx-btn nx-btn-primary" style="padding:6px 12px; font-size:0.85rem;">Terima (Accept)</button>
+                    </form>
+                }
+                else if (Model.Status == NexusCRM.Domain.Enums.QuotationStatus.Accepted)
+                {
+                    <form asp-controller="SalesOrders" asp-action="CreateFromQuotation" asp-route-quotationId="@Model.Id" method="post" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nx-btn nx-btn-primary" style="background:#1E8E5A; padding:6px 12px; font-size:0.85rem;">
+                            Buat Sales Order
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORMASI CUSTOMER & VALIDITAS -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <h6 class="text-muted text-uppercase mb-1" style="font-size:0.8rem; letter-spacing:0.5px;">Kepada:</h6>
+            <h4 class="fw-bold text-navy">@Model.CustomerName</h4>
+        </div>
+        <div class="col-md-6 text-end">
+            <h6 class="text-muted text-uppercase mb-1" style="font-size:0.8rem; letter-spacing:0.5px;">Berlaku Hingga:</h6>
+            <h4 class="fw-bold text-navy">@Model.ValidUntil.ToString("dd MMMM yyyy")</h4>
+        </div>
+    </div>
+
+    <!-- TABEL ITEM PRODUK -->
+    <table class="table table-bordered">
+        <thead style="background:#F8FAFC;">
+            <tr>
+                <th style="width: 40%;">Item Produk</th>
+                <th class="text-end">Harga (Rp)</th>
+                <th class="text-center" style="width: 10%;">Qty</th>
+                <th class="text-end">Disc (%)</th>
+                <th class="text-end">Pajak (%)</th>
+                <th class="text-end" style="width: 20%;">Total (Rp)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td class="fw-medium">@item.ProductName</td>
+                    <td class="text-end">@item.UnitPrice.ToString("N0")</td>
+                    <td class="text-center">@item.Quantity</td>
+                    <td class="text-end">@item.DiscountPercent%</td>
+                    <td class="text-end">@item.TaxRate%</td>
+                    <td class="text-end fw-bold">@item.LineTotal.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" class="text-end fw-bold" style="font-size:1.05rem;">Total Akhir</td>
+                <td class="text-end fw-bold text-success" style="font-size:1.2rem;">Rp @Model.TotalAmount.ToString("N0")</td>
+            </tr>
+        </tfoot>
+    </table>
+    
+    <!-- TOMBOL KEMBALI -->
+    <div class="mt-4">
+        <a href="/Quotations" class="nx-btn nx-btn-outline" style="text-decoration:none;">Kembali ke Daftar</a>
+    </div>
+</div>

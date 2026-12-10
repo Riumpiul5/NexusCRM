@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "Executive Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="m-0 text-muted">Ringkasan Performa Bisnis</h5>
+    <select id="periodFilter" class="form-select" style="width: 200px;">
+        <option value="30">30 Hari Terakhir</option>
+        <option value="90">90 Hari Terakhir</option>
+        <option value="365">1 Tahun Terakhir</option>
+    </select>
+</div>
+
+<!-- KPI CARDS -->
+<div class="row mb-4" id="kpiContainer">
+    <div class="col-md-3">
+        <div class="nx-card">
+            <span class="nx-card__label">Total Revenue (Won)</span>
+            <strong class="nx-card__value text-success" id="kpiRevenue">Rp 0</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="nx-card">
+            <span class="nx-card__label">Pipeline Value</span>
+            <strong class="nx-card__value" id="kpiPipeline">Rp 0</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="nx-card">
+            <span class="nx-card__label">Win Rate</span>
+            <strong class="nx-card__value" id="kpiWinRate">0%</strong>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="nx-card">
+            <span class="nx-card__label">Total Leads (Baru)</span>
+            <strong class="nx-card__value text-primary" id="kpiLeads">0</strong>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="nx-card">
+            <h6 class="text-muted mb-3">Revenue Trend (6 Bulan)</h6>
+            <div style="height: 300px;"><canvas id="revenueChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="nx-card">
+            <h6 class="text-muted mb-3">Leads by Source</h6>
+            <div style="height: 300px;"><canvas id="leadsChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 2 -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="nx-card">
+            <h6 class="text-muted mb-3">Pipeline Value per Stage</h6>
+            <div style="height: 250px;"><canvas id="pipelineChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        let revenueChart, leadsChart, pipelineChart;
+
+        function formatRupiah(number) {
+            return 'Rp ' + number.toLocaleString('id-ID');
+        }
+
+        async function loadDashboard(days) {
+            try {
+                const res = await fetch(`/Home/GetDashboardData?days=${days}`);
+                const data = await res.json();
+
+                // 1. Update KPI
+                document.getElementById('kpiRevenue').innerText = formatRupiah(data.kpi.totalRevenue);
+                document.getElementById('kpiPipeline').innerText = formatRupiah(data.kpi.pipelineValue);
+                document.getElementById('kpiWinRate').innerText = data.kpi.winRatePercent + '%';
+                document.getElementById('kpiLeads').innerText = data.kpi.totalLeads;
+
+                // 2. Render Revenue Chart (Line)
+                if(revenueChart) revenueChart.destroy();
+                revenueChart = new Chart(document.getElementById('revenueChart'), {
+                    type: 'line',
+                    data: {
+                        labels: data.revenueTrend.map(x => x.label),
+                        datasets: [{
+                            label: 'Revenue',
+                            data: data.revenueTrend.map(x => x.value),
+                            borderColor: '#3987D8',
+                            backgroundColor: 'rgba(57, 135, 216, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                // 3. Render Leads Chart (Doughnut)
+                if(leadsChart) leadsChart.destroy();
+                leadsChart = new Chart(document.getElementById('leadsChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.leadsBySource.map(x => x.label),
+                        datasets: [{
+                            data: data.leadsBySource.map(x => x.value),
+                            backgroundColor: ['#173B67', '#3987D8', '#1E8E5A', '#F39C12', '#C0392B']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                // 4. Render Pipeline Chart (Bar)
+                if(pipelineChart) pipelineChart.destroy();
+                pipelineChart = new Chart(document.getElementById('pipelineChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.pipelineValue.map(x => x.label),
+                        datasets: [{
+                            label: 'Nilai (Rp)',
+                            data: data.pipelineValue.map(x => x.value),
+                            backgroundColor: '#173B67'
+                        }]
+                    },
+                    options: { 
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+
+            } catch (err) {
+                console.error("Gagal memuat data dashboard", err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load pertama kali
+            loadDashboard(30);
+
+            // Event listener jika filter berubah
+            document.getElementById('periodFilter').addEventListener('change', function() {
+                loadDashboard(this.value);
+            });
+        });
+    </script>
+}

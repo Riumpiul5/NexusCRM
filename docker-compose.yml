@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: nexuscrm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexuscrm}
+      POSTGRES_USER: ${POSTGRES_USER:-nexuscrm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexuscrm_dev_pwd}
+      TZ: UTC
+      Gemini__ApiKey: ${GEMINI_API_KEY}
+      Gemini__Model: gemini-3.5-flash-lite
+    ports:
+      - "5432:5432"
+    volumes:
+      - nexuscrm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-nexuscrm} -d ${POSTGRES_DB:-nexuscrm}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nexuscrm_pgdata:

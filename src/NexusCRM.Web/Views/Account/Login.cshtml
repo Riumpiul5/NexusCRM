@@ -1,0 +1,72 @@
+@model NexusCRM.Web.Models.LoginViewModel
+@{
+    Layout = null; // Halaman login tidak menggunakan sidebar
+    ViewData["Title"] = "Masuk";
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Masuk · NexusCRM</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .login-wrapper {
+            display: flex; min-height: 100vh; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, var(--nx-navy) 0%, var(--nx-blue) 100%);
+        }
+        .login-card {
+            background: var(--nx-surface); padding: 40px; border-radius: var(--nx-radius);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 100%; max-width: 420px;
+        }
+        .login-card h2 { color: var(--nx-navy); margin-top: 0; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--nx-text); }
+        .form-control {
+            width: 100%; padding: 12px 16px; border: 1px solid #D1D9E2; border-radius: 8px;
+            font-size: 1rem; transition: border-color 0.2s;
+        }
+        .form-control:focus { border-color: var(--nx-blue); outline: none; box-shadow: 0 0 0 3px rgba(57, 135, 216, 0.15); }
+        .btn-primary {
+            width: 100%; padding: 14px; background: var(--nx-blue); color: white; border: none;
+            border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-primary:hover { background: #2A6CB3; }
+        .text-danger { color: #C0392B; font-size: 0.875rem; margin-top: 5px; display: block; }
+        .validation-summary-errors { background: #FDECEA; border: 1px solid #F5C6CB; padding: 12px; border-radius: 8px; margin-bottom: 20px; color: #721C24; }
+        .validation-summary-errors ul { margin: 0; padding-left: 20px; }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <h2>NexusCRM</h2>
+            <p style="text-align: center; color: var(--nx-muted); margin-bottom: 30px;">Connect · Manage · Grow</p>
+
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email Address</label>
+                    <input asp-for="Email" class="form-control" placeholder="admin@nexuscrm.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                    <input asp-for="RememberMe" type="checkbox" style="width: 16px; height: 16px;" />
+                    <label asp-for="RememberMe" style="margin: 0; font-weight: normal;">Ingat saya</label>
+                </div>
+
+                <button type="submit" class="btn-primary">Masuk ke Dashboard</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+D:\projectkan\NexusCRM\src\NexusCRM.Application\bin\Debug\net10.0\NexusCRM.Application.deps.json
+D:\projectkan\NexusCRM\src\NexusCRM.Application\bin\Debug\net10.0\NexusCRM.Application.dll
+D:\projectkan\NexusCRM\src\NexusCRM.Application\bin\Debug\net10.0\NexusCRM.Application.pdb
+D:\projectkan\NexusCRM\src\NexusCRM.Application\bin\Debug\net10.0\NexusCRM.Domain.dll
+D:\projectkan\NexusCRM\src\NexusCRM.Application\bin\Debug\net10.0\NexusCRM.Domain.pdb
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.csproj.AssemblyReference.cache
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.AssemblyInfoInputs.cache
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.AssemblyInfo.cs
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.csproj.CoreCompileInputs.cache
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.0C186DDF.Up2Date
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.dll
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\refint\NexusCRM.Application.dll
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\NexusCRM.Application.pdb
+D:\projectkan\NexusCRM\src\NexusCRM.Application\obj\Debug\net10.0\ref\NexusCRM.Application.dll

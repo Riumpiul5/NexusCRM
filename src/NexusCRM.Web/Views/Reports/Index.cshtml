@@ -1,0 +1,49 @@
+@model List<NexusCRM.Application.Common.Models.SalesReportDto>
+@{
+    ViewData["Title"] = "Sales Reports";
+}
+
+<div class="nx-card">
+    <!-- Header Khusus Cetak -->
+    <div class="d-none d-print-block mb-4">
+        <h2 style="margin: 0; color: #000;">NexusCRM - Sales Performance Report</h2>
+        <p style="color: #666; margin: 5px 0 20px 0;">Dicetak pada: @DateTime.Now.ToString("dd MMMM yyyy HH:mm")</p>
+        <hr style="border-color: #333;" />
+    </div>
+
+    <!-- Tampilan Layar Biasa -->
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+        <h4 class="m-0 text-navy">Sales Performance Report</h4>
+        <button class="nx-btn nx-btn-outline" onclick="window.print()">🖨️ Cetak Laporan</button>
+    </div>
+    
+    <p class="text-muted d-print-none">Laporan ini menampilkan ringkasan performa seluruh tim Sales.</p>
+
+    <table class="nx-table mt-3">
+        <thead>
+            <tr>
+                <th>Nama Sales</th>
+                <th>Total Leads</th>
+                <th>Peluang (Open)</th>
+                <th>Peluang (Won)</th>
+                <th>Total Revenue (Won)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="text-center">Belum ada data user/sales.</td></tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>@item.SalesName</strong></td>
+                    <td>@item.TotalLeads</td>
+                    <td>Rp @item.OpenPipelineValue.ToString("N0")</td>
+                    <td>@item.WonDealsCount</td>
+                    <td class="text-success fw-bold">Rp @item.WonRevenue.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

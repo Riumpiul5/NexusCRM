@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · NexusCRM</title>
+    <!-- Bootstrap 5 CSS (Untuk Modal & Grid Utility) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="nx-shell">
+        <!-- SIDEBAR -->
+        <aside class="nx-sidebar">
+            <div class="nx-brand">
+                <span class="nx-brand__mark">N</span>
+                <span class="nx-brand__text">NexusCRM</span>
+            </div>
+            <p class="nx-brand__tagline">Connect · Manage · Grow</p>
+
+            <nav style="margin-top: 40px;">
+                <!-- Dashboard (Semua Role) -->
+                <a href="/" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+                    <span>📊</span> Dashboard
+                </a>
+                
+                <!-- Customers (Semua Role) -->
+                <a href="/Customers" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Customers" ? "active" : "")">
+                    <span>🏢</span> Customers
+                </a>
+
+                <!-- MENU KHUSUS SALES & MANAGER -->
+                @if (User.IsInRole("Manager") || User.IsInRole("SalesRepresentative") || User.IsInRole("SuperAdmin"))
+                {
+                    <a href="/Leads" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Leads" ? "active" : "")">
+                        <span>🎯</span> Leads
+                    </a>
+                    <a href="/Opportunities" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Opportunities" ? "active" : "")">
+                        <span>💼</span> Opportunities
+                    </a>
+                    <a href="/Products" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Products" ? "active" : "")">
+                        <span>📦</span> Products
+                    </a>
+                    <a href="/Quotations" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quotations" ? "active" : "")">
+                        <span>🧾</span> Quotations
+                    </a>
+                    <a href="/SalesOrders" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SalesOrders" ? "active" : "")">
+                        <span>🛒</span> Sales Orders
+                    </a>
+                }
+
+                <!-- MENU KHUSUS SUPPORT & MANAGER -->
+                @if (User.IsInRole("Manager") || User.IsInRole("SupportAgent") || User.IsInRole("SuperAdmin"))
+                {
+                    <a href="/Tickets" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Tickets" ? "active" : "")">
+                        <span>🎧</span> Support Tickets
+                    </a>
+                }
+
+                <!-- MENU KHUSUS MANAGER & SUPERADMIN -->
+                @if (User.IsInRole("Manager") || User.IsInRole("SuperAdmin"))
+                {
+                    <a href="/Reports" class="nx-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Reports" ? "active" : "")">
+                        <span>📈</span> Reports
+                    </a>
+                    <a href="#" class="nx-nav-link">
+                        <span>⚙️</span> Settings
+                    </a>
+                }
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="nx-main">
+            <header class="nx-topbar">
+                <div class="nx-topbar__title">
+                    @ViewData["Title"]
+                </div>
+                
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div style="margin-left: auto; display: flex; align-items: center; gap: 16px;">
+                        <div style="text-align: right;">
+                            <!-- Menampilkan Nama Lengkap dari Claim (di-set pada ApplicationUserClaimsPrincipalFactory) -->
+                            <span style="display:block; font-size: 0.85rem; font-weight: 600;">
+                                @(User.FindFirst("FullName")?.Value ?? User.Identity.Name)
+                            </span>
+                            <span style="font-size: 0.75rem; color: var(--nx-muted);">
+                                @(User.IsInRole("SuperAdmin") ? "SuperAdmin" : (User.FindFirst("CompanyId")?.Value != null ? "Manager/Sales" : "User"))
+                            </span>
+                        </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="margin: 0;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="nx-btn nx-btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Logout</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div style="margin-left: auto;">
+                        <a href="/Account/Login" style="color: var(--nx-blue); text-decoration: none; font-weight: 500;">Login</a>
+                    </div>
+                }
+            </header>
+            
+            <div class="nx-content">
+                <!-- Breadcrumb -->
+                <nav aria-label="breadcrumb" style="margin-bottom: 20px;">
+                    <ol class="breadcrumb" style="font-size: 0.85rem; margin: 0;">
+                        <li class="breadcrumb-item"><a href="/" style="color: var(--nx-blue); text-decoration: none;">Home</a></li>
+                        <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                    </ol>
+                </nav>
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Hidden Inputs untuk Menangkap TempData dari Controller -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <input type="hidden" id="temp-data-success" value="@TempData["SuccessMessage"]" />
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <input type="hidden" id="temp-data-error" value="@TempData["ErrorMessage"]" />
+    }
+
+    <!-- Bootstrap 5 JS Bundle (Wajib untuk Modal) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <!-- Render Section Scripts (Untuk Chart.js, SortableJS, dll) -->
+    @await RenderSectionAsync("Scripts", required: false)
+
+        <!-- AI Chat Widget -->
+    <div class="ai-widget-toggle" onclick="toggleAiChat()" title="Tanya Nexus AI">
+        🤖
+    </div>
+
+    <div class="ai-chat-window" id="aiChatWindow">
+        <div class="ai-chat-header">
+            <span>🤖 Nexus AI Assistant</span>
+            <button onclick="toggleAiChat()">&times;</button>
+        </div>
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <div class="ai-msg assistant">Halo! Saya asisten AI NexusCRM. Ada yang bisa saya bantu terkait data CRM Anda hari ini?</div>
+        </div>
+        <div class="ai-chat-input">
+            <input type="text" id="aiChatInput" placeholder="Tanya sesuatu..." onkeypress="handleAiChatKeyPress(event)" />
+            <button id="aiSendBtn" onclick="sendAiMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Sertakan script AI -->
+    <script src="~/js/ai-chat.js" asp-append-version="true"></script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+@model NexusCRM.Web.Models.Product.CreateProductViewModel
+
+<div class="modal fade" id="createProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="createProductForm" asp-action="Create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Produk Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Sku" class="form-label">SKU <span class="text-danger">*</span></label>
+                            <input asp-for="Sku" class="form-control" placeholder="Contoh: PRD-001" required style="text-transform: uppercase;" />
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Name" class="form-label">Nama Produk <span class="text-danger">*</span></label>
+                            <input asp-for="Name" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UnitPrice" class="form-label">Harga Satuan (Rp) <span class="text-danger">*</span></label>
+                            <input asp-for="UnitPrice" type="number" class="form-control" min="0" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TaxRate" class="form-label">Pajak (%) <span class="text-danger">*</span></label>
+                            <input asp-for="TaxRate" type="number" class="form-control" min="0" max="100" value="11" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="nx-btn nx-btn-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="nx-btn nx-btn-primary">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\NexusCRM.Domain\NexusCRM.Domain.csproj" />
+  </ItemGroup>
+</Project>

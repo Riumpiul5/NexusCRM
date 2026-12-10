@@ -1,0 +1,73 @@
+@model NexusCRM.Web.Models.Lead.CreateLeadViewModel
+@{
+    var sources = ViewBag.LeadSources as List<NexusCRM.Application.Common.Interfaces.LeadSourceDto> ?? new();
+}
+
+<div class="modal fade" id="createLeadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="createLeadForm" asp-action="Create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Lead Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label">Nama Depan <span class="text-danger">*</span></label>
+                            <input asp-for="FirstName" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label">Nama Belakang</label>
+                            <input asp-for="LastName" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CompanyName" class="form-label">Nama Perusahaan</label>
+                            <input asp-for="CompanyName" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="JobTitle" class="form-label">Jabatan</label>
+                            <input asp-for="JobTitle" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" type="email" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Phone" class="form-label">Telepon</label>
+                            <input asp-for="Phone" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LeadSourceId" class="form-label">Sumber Lead</label>
+                            <select asp-for="LeadSourceId" class="form-select">
+                                <option value="">-- Pilih Sumber --</option>
+                                @foreach (var s in sources)
+                                {
+                                    <option value="@s.Id">@s.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EstimatedValue" class="form-label">Estimasi Nilai (Rp)</label>
+                            <input asp-for="EstimatedValue" type="number" class="form-control" min="0" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Catatan</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="nx-btn nx-btn-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="nx-btn nx-btn-primary">Simpan Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

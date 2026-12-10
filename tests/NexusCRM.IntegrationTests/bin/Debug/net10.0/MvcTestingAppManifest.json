@@ -1,0 +1,6 @@
+{
+  "NexusCRM.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\projectkan\\NexusCRM\\src\\NexusCRM.Application",
+  "NexusCRM.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\projectkan\\NexusCRM\\src\\NexusCRM.Domain",
+  "NexusCRM.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\projectkan\\NexusCRM\\src\\NexusCRM.Infrastructure",
+  "NexusCRM.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\projectkan\\NexusCRM\\src\\NexusCRM.Web"
+}

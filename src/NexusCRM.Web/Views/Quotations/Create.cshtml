@@ -1,0 +1,180 @@
+@{
+    ViewData["Title"] = "Buat Quotation Baru";
+    var customers = ViewBag.Customers as List<NexusCRM.Application.Common.Models.CustomerDto> ?? new();
+    var products = ViewBag.Products as List<NexusCRM.Application.Common.Models.ProductDto> ?? new();
+}
+
+<div class="nx-card">
+    <form id="quotationForm">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Customer</label>
+                <select id="customerId" class="form-select" required>
+                    <option value="">-- Pilih Customer --</option>
+                    @foreach (var c in customers) { <option value="@c.Id">@c.Name</option> }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Berlaku Hingga</label>
+                <input type="date" id="validUntil" class="form-control" required value="@DateTime.UtcNow.AddDays(14).ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Diskon Global (Rp)</label>
+                <input type="number" id="globalDiscount" class="form-control" value="0" min="0" onchange="calculateTotals()" />
+            </div>
+        </div>
+
+        <h5 class="mb-3">Item Produk</h5>
+        <table class="table table-bordered" id="itemsTable">
+            <thead style="background:#F8FAFC;">
+                <tr>
+                    <th>Produk</th>
+                    <th width="100">Qty</th>
+                    <th width="150">Harga (Rp)</th>
+                    <th width="100">Disc (%)</th>
+                    <th width="100">Pajak (%)</th>
+                    <th width="150">Total</th>
+                    <th width="50"></th>
+                </tr>
+            </thead>
+            <tbody id="itemsBody">
+                <!-- Baris akan disisipkan via JS -->
+            </tbody>
+        </table>
+        <button type="button" class="nx-btn nx-btn-outline mb-4" onclick="addRow()">+ Tambah Baris</button>
+
+        <div class="row justify-content-end">
+            <div class="col-md-5">
+                <table class="table table-sm">
+                    <tr><td>Subtotal</td><td class="text-end" id="lblSubtotal">Rp 0</td></tr>
+                    <tr><td>Diskon Global</td><td class="text-end text-danger" id="lblDiscount">Rp 0</td></tr>
+                    <tr><td>Pajak</td><td class="text-end" id="lblTax">Rp 0</td></tr>
+                    <tr style="font-weight:bold; font-size:1.1rem;"><td>Total Akhir</td><td class="text-end text-success" id="lblTotal">Rp 0</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <label class="form-label">Catatan Tambahan</label>
+            <textarea id="notes" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="mt-4 text-end">
+            <a href="/Quotations" class="nx-btn nx-btn-outline">Batal</a>
+            <button type="submit" class="nx-btn nx-btn-primary">Simpan & Terbitkan</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(products));
+
+        function addRow() {
+            const tbody = document.getElementById('itemsBody');
+            const tr = document.createElement('tr');
+            
+            let options = '<option value="">Pilih Produk</option>';
+            products.forEach(p => {
+                options += `<option value="${p.Id}" data-price="${p.UnitPrice}" data-tax="${p.TaxRate}">${p.Name}</option>`;
+            });
+
+            tr.innerHTML = `
+                <td><select class="form-select product-select" required onchange="onProductChange(this)">${options}</select></td>
+                <td><input type="number" class="form-control qty" value="1" min="1" required onchange="calculateRow(this)" /></td>
+                <td><input type="number" class="form-control price" readonly /></td>
+                <td><input type="number" class="form-control disc" value="0" min="0" max="100" onchange="calculateRow(this)" /></td>
+                <td><input type="number" class="form-control tax" readonly /></td>
+                <td class="text-end fw-bold line-total">Rp 0</td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove(); calculateTotals();">X</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function onProductChange(select) {
+            const tr = select.closest('tr');
+            const option = select.options[select.selectedIndex];
+            tr.querySelector('.price').value = option.dataset.price || 0;
+            tr.querySelector('.tax').value = option.dataset.tax || 0;
+            calculateRow(select);
+        }
+
+        function calculateRow(element) {
+            const tr = element.closest('tr');
+            const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+            const price = parseFloat(tr.querySelector('.price').value) || 0;
+            const disc = parseFloat(tr.querySelector('.disc').value) || 0;
+            const tax = parseFloat(tr.querySelector('.tax').value) || 0;
+
+            const gross = qty * price;
+            const net = gross - (gross * (disc / 100));
+            const total = net + (net * (tax / 100));
+
+            tr.querySelector('.line-total').innerText = 'Rp ' + total.toLocaleString('id-ID');
+            tr.dataset.total = total;
+            tr.dataset.tax = net * (tax / 100);
+            
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            let subtotal = 0, taxTotal = 0;
+            document.querySelectorAll('#itemsBody tr').forEach(tr => {
+                subtotal += parseFloat(tr.dataset.total || 0) - parseFloat(tr.dataset.tax || 0); // Net sebelum pajak
+                taxTotal += parseFloat(tr.dataset.tax || 0);
+            });
+
+            const globalDisc = parseFloat(document.getElementById('globalDiscount').value) || 0;
+            const finalTotal = subtotal + taxTotal - globalDisc;
+
+            document.getElementById('lblSubtotal').innerText = 'Rp ' + subtotal.toLocaleString('id-ID');
+            document.getElementById('lblDiscount').innerText = 'Rp ' + globalDisc.toLocaleString('id-ID');
+            document.getElementById('lblTax').innerText = 'Rp ' + taxTotal.toLocaleString('id-ID');
+            document.getElementById('lblTotal').innerText = 'Rp ' + finalTotal.toLocaleString('id-ID');
+        }
+
+        // Submit via AJAX JSON
+        document.getElementById('quotationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customerId = document.getElementById('customerId').value;
+            const validUntil = document.getElementById('validUntil').value;
+            const globalDiscount = parseFloat(document.getElementById('globalDiscount').value) || 0;
+            const notes = document.getElementById('notes').value;
+            
+            const items = [];
+            document.querySelectorAll('#itemsBody tr').forEach(tr => {
+                const productId = tr.querySelector('.product-select').value;
+                if(!productId) return;
+
+                items.push({
+                    productId: productId,
+                    quantity: parseFloat(tr.querySelector('.qty').value),
+                    unitPrice: parseFloat(tr.querySelector('.price').value),
+                    discountPercent: parseFloat(tr.querySelector('.disc').value),
+                    taxRate: parseFloat(tr.querySelector('.tax').value)
+                });
+            });
+
+            if(items.length === 0) { alert("Tambahkan minimal 1 produk."); return; }
+
+            const payload = { customerId, validUntil, globalDiscountAmount: globalDiscount, notes, items };
+
+            fetch('/Quotations/Create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' },
+                body: JSON.stringify(payload)
+            })
+            .then(async res => {
+                if (res.ok) window.location.href = '/Quotations';
+                else {
+                    const err = await res.json();
+                    alert(err.errors.join('\n'));
+                }
+            });
+        });
+        
+        // Tambah baris pertama saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => addRow());
+    </script>
+}

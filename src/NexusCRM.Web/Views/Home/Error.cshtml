@@ -1,0 +1,13 @@
+@model NexusCRM.Web.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Terjadi Kesalahan";
+}
+
+<div class="nx-page">
+    <h1>Terjadi kesalahan saat memproses permintaan.</h1>
+    <p>Silakan hubungi administrator bila masalah berlanjut.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+    }
+</div>

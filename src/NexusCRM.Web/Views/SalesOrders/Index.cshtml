@@ -1,0 +1,49 @@
+@model NexusCRM.Application.Common.Models.PagedResult<NexusCRM.Application.Common.Models.SalesOrderDto>
+@{
+    ViewData["Title"] = "Sales Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form method="get" class="d-flex gap-2" style="max-width: 400px; width: 100%;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Cari No. SO atau Customer..." />
+        <button type="submit" class="nx-btn nx-btn-outline">Cari</button>
+    </form>
+</div>
+
+<div class="nx-card" style="padding: 0; overflow: hidden;">
+    <table class="nx-table">
+        <thead>
+            <tr>
+                <th>No. Sales Order</th>
+                <th>Customer</th>
+                <th>Tanggal</th>
+                <th>Total Tagihan</th>
+                <th>Status</th>
+                <th style="text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Items.Any())
+            {
+                <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--nx-muted);">Belum ada Sales Order.</td></tr>
+            }
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><strong>@item.OrderNumber</strong></td>
+                    <td>@item.CustomerName</td>
+                    <td>@item.OrderDate.ToString("dd MMM yyyy")</td>
+                    <td class="fw-bold">Rp @item.TotalAmount.ToString("N0")</td>
+                    <td>
+                        <span class="nx-badge @(item.Status == NexusCRM.Domain.Enums.SalesOrderStatus.Completed ? "nx-badge-active" : "nx-badge-prospect")">
+                            @item.Status
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="/SalesOrders/Details/@item.Id" class="nx-btn nx-btn-outline" style="padding: 4px 12px; font-size: 0.8rem; text-decoration:none;">Lihat Detail</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,62 @@
+@model NexusCRM.Application.Common.Models.PagedResult<NexusCRM.Application.Common.Models.TicketDto>
+@{
+    ViewData["Title"] = "Support Tickets";
+    var currentStatus = ViewBag.Status as NexusCRM.Domain.Enums.TicketStatus?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form method="get" class="d-flex gap-2" style="max-width: 600px; width: 100%;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Cari subjek atau no tiket..." />
+        <select name="status" class="form-select" style="width: 150px;">
+            <option value="">Semua Status</option>
+            @foreach (var s in Enum.GetValues<NexusCRM.Domain.Enums.TicketStatus>())
+            {
+                <option value="@s" selected="@(currentStatus == s)">@s</option>
+            }
+        </select>
+        <button type="submit" class="nx-btn nx-btn-outline">Filter</button>
+    </form>
+    <a href="/Tickets/Create" class="nx-btn nx-btn-primary" style="text-decoration:none;">+ Buat Tiket</a>
+</div>
+
+<div class="nx-card" style="padding: 0; overflow: hidden;">
+    <table class="nx-table">
+        <thead>
+            <tr>
+                <th>No. Tiket</th>
+                <th>Subjek</th>
+                <th>Customer</th>
+                <th>Prioritas</th>
+                <th>Status</th>
+                <th style="text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Items.Any())
+            {
+                <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--nx-muted);">Tidak ada tiket bantuan.</td></tr>
+            }
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><strong>@item.TicketNumber</strong></td>
+                    <td>@item.Subject</td>
+                    <td>@item.CustomerName</td>
+                    <td>
+                        <span class="nx-badge" style="background:@(item.Priority == NexusCRM.Domain.Enums.TicketPriority.Critical ? "#FDECEA" : item.Priority == NexusCRM.Domain.Enums.TicketPriority.High ? "#FFF3CD" : "#E8F0FE"); color:@(item.Priority == NexusCRM.Domain.Enums.TicketPriority.Critical ? "#C0392B" : item.Priority == NexusCRM.Domain.Enums.TicketPriority.High ? "#856404" : "#1A73E8");">
+                            @item.Priority
+                        </span>
+                    </td>
+                    <td>
+                        <span class="nx-badge @(item.Status == NexusCRM.Domain.Enums.TicketStatus.Resolved ? "nx-badge-active" : "nx-badge-inactive")">
+                            @item.Status
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="/Tickets/Details/@item.Id" class="nx-btn nx-btn-outline" style="padding: 4px 12px; font-size: 0.8rem; text-decoration:none;">Buka</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

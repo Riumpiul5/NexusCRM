@@ -1,0 +1,29 @@
+@model NexusCRM.Web.Models.Opportunity.EditOpportunityViewModel
+
+<div class="modal-header">
+    <h5 class="modal-title">Edit Peluang</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<form id="editOpportunityForm" asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="modal-body">
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Nama Peluang <span class="text-danger">*</span></label>
+            <input asp-for="Name" class="form-control" required />
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Amount" class="form-label">Nilai (Rp) <span class="text-danger">*</span></label>
+                <input asp-for="Amount" type="number" class="form-control" min="0" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ExpectedCloseDate" class="form-label">Target Tutup</label>
+                <input asp-for="ExpectedCloseDate" type="date" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="nx-btn nx-btn-outline" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="nx-btn nx-btn-primary">Simpan Perubahan</button>
+    </div>
+</form>

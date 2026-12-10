@@ -1,0 +1,18 @@
+@model NexusCRM.Application.Common.Models.LeadDto
+
+<div class="modal-header">
+    <h5 class="modal-title">Konversi Lead</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<form id="convertLeadForm" asp-action="Convert" asp-route-id="@Model.Id" method="post">
+    <div class="modal-body">
+        <p>Anda akan mengonversi lead <strong>@Model.FullName</strong> (@(Model.CompanyName ?? "Personal")) menjadi Customer dan Opportunity.</p>
+        <div class="alert alert-info" style="font-size: 0.9rem;">
+            <strong>Info:</strong> Sistem akan membuat data Customer baru dan menempatkan peluang di tahap awal Pipeline dengan estimasi nilai sebesar <strong>Rp @Model.EstimatedValue.ToString("N0")</strong>.
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="nx-btn nx-btn-outline" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="nx-btn nx-btn-primary">Ya, Konversi Sekarang</button>
+    </div>
+</form>

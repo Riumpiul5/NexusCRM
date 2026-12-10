@@ -1,0 +1,135 @@
+@model NexusCRM.Application.Common.Models.PagedResult<NexusCRM.Application.Common.Models.ProductDto>
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form method="get" class="d-flex gap-2" style="max-width: 400px; width: 100%;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Cari nama atau SKU..." />
+        <button type="submit" class="nx-btn nx-btn-outline">Cari</button>
+    </form>
+    <button class="nx-btn nx-btn-primary" data-bs-toggle="modal" data-bs-target="#createProductModal">
+        + Tambah Produk
+    </button>
+</div>
+
+<div class="nx-card" style="padding: 0; overflow: hidden;">
+    <table class="nx-table">
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Nama Produk</th>
+                <th>Harga</th>
+                <th>Pajak</th>
+                <th>Status</th>
+                <th style="text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Items.Any())
+            {
+                <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--nx-muted);">Tidak ada produk ditemukan.</td></tr>
+            }
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><span class="badge bg-secondary font-monospace">@item.Sku</span></td>
+                    <td><strong>@item.Name</strong></td>
+                    <td>Rp @item.UnitPrice.ToString("N0")</td>
+                    <td>@item.TaxRate%</td>
+                    <td>
+                        <span class="nx-badge @(item.IsActive ? "nx-badge-active" : "nx-badge-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="nx-btn nx-btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" onclick="openEditModal('@item.Id')">Edit</button>
+                        <button class="nx-btn nx-btn-danger" style="padding: 4px 12px; font-size: 0.8rem;" onclick="confirmDelete('@item.Id', '@item.Name')">Hapus</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" href="?search=@ViewBag.Search&page=@(Model.Page - 1)">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Halaman @Model.Page dari @Model.TotalPages</span></li>
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link" href="?search=@ViewBag.Search&page=@(Model.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<!-- Modals -->
+<partial name="_CreateModal" model="new NexusCRM.Web.Models.Product.CreateProductViewModel()" />
+
+<div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" id="editModalContent"></div>
+    </div>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+    <script>
+        function openEditModal(id) {
+            fetch(`/Products/Edit/${id}`, { cache: "no-store" }).then(res => {
+                if (!res.ok) throw new Error("Gagal memuat data");
+                return res.text();
+            }).then(html => {
+                document.getElementById('editModalContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('editProductModal')).show();
+            }).catch(err => alert(err.message));
+        }
+
+        function confirmDelete(id, name) {
+            if (confirm(`Hapus produk "${name}"?`)) {
+                const form = document.getElementById('deleteForm');
+                form.action = `/Products/Delete/${id}`;
+                form.submit();
+            }
+        }
+
+        // Event Delegation untuk AJAX Submit
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (form.id !== 'createProductForm' && form.id !== 'editProductForm') return;
+
+            e.preventDefault();
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerText;
+
+            submitBtn.innerText = 'Memproses...';
+            submitBtn.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'RequestVerificationToken': formData.get('__RequestVerificationToken') }
+            })
+            .then(async res => {
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    let errorMsg = `Error (${res.status})`;
+                    try {
+                        const data = await res.json();
+                        errorMsg = data.errors ? data.errors.join('\n') : errorMsg;
+                    } catch (e) {}
+                    alert(errorMsg);
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+}

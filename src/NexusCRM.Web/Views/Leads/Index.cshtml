@@ -1,0 +1,192 @@
+@model NexusCRM.Web.Models.Lead.LeadListViewModel
+@using NexusCRM.Domain.Enums
+@{
+    ViewData["Title"] = "Leads";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form method="get" class="d-flex gap-2" style="max-width: 600px; width: 100%;">
+        <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Cari nama, perusahaan, email..." />
+        <select name="status" class="form-select" style="width: 150px;">
+            <option value="">Semua Status</option>
+            @foreach (var s in Enum.GetValues<LeadStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+        <button type="submit" class="nx-btn nx-btn-outline">Filter</button>
+    </form>
+    <button class="nx-btn nx-btn-primary" data-bs-toggle="modal" data-bs-target="#createLeadModal">
+        + Tambah Lead
+    </button>
+</div>
+
+<div class="nx-card" style="padding: 0; overflow: hidden;">
+    <table class="nx-table">
+        <thead>
+            <tr>
+                <th>Nama / Perusahaan</th>
+                <th>Kontak</th>
+                <th>Sumber</th>
+                <th>Skor & Rating</th>
+                <th>Status</th>
+                <th style="text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Data.Items.Any())
+            {
+                <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--nx-muted);">Tidak ada data lead.</td></tr>
+            }
+            @foreach (var item in Model.Data.Items)
+            {
+                <tr>
+                    <td>
+                        <strong>@item.FullName</strong><br/>
+                        <small style="color: var(--nx-muted);">@(item.CompanyName ?? "Personal")</small>
+                    </td>
+                    <td>
+                        @(item.Email ?? "-")<br/>
+                        <small style="color: var(--nx-muted);">@(item.Phone ?? "-")</small>
+                    </td>
+                    <td>@(item.LeadSourceName ?? "-")</td>
+                    <td>
+                        <span class="nx-badge" style="background: @(item.Rating == LeadRating.Hot ? "#FDECEA" : item.Rating == LeadRating.Warm ? "#FFF3CD" : "#E8F0FE"); color: @(item.Rating == LeadRating.Hot ? "#C0392B" : item.Rating == LeadRating.Warm ? "#856404" : "#1A73E8");">
+                            @item.Score - @item.Rating
+                        </span>
+                    </td>
+                    <td>
+                        <span class="nx-badge @(item.Status == LeadStatus.Converted ? "nx-badge-active" : "nx-badge-outline")">
+                            @item.Status
+                        </span>
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        @if (item.Status != LeadStatus.Converted)
+                        {
+                            <button class="nx-btn nx-btn-primary" style="padding: 4px 12px; font-size: 0.8rem;" onclick="openConvertModal('@item.Id')">Konversi</button>
+                        }
+                        
+                        <!-- TOMBOL AI BARU -->
+                        <button class="nx-btn nx-btn-outline" style="padding: 4px 12px; font-size: 0.8rem; color: #173B67; border-color: #173B67;" onclick="askAiAboutLead('@item.Id', '@item.FullName')">🤖 AI</button>
+                        
+                        <button class="nx-btn nx-btn-outline" style="padding: 4px 12px; font-size: 0.8rem;" onclick="openEditModal('@item.Id')">Edit</button>
+                        <button class="nx-btn nx-btn-danger" style="padding: 4px 12px; font-size: 0.8rem;" onclick="confirmDelete('@item.Id', '@item.FullName')">Hapus</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Data.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Data.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" href="?search=@Model.Search&status=@Model.Status&page=@(Model.Data.Page - 1)">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Halaman @Model.Data.Page dari @Model.Data.TotalPages</span></li>
+            <li class="page-item @(Model.Data.HasNextPage ? "" : "disabled")">
+                <a class="page-link" href="?search=@Model.Search&status=@Model.Status&page=@(Model.Data.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<partial name="_CreateModal" model="new NexusCRM.Web.Models.Lead.CreateLeadViewModel()" />
+
+<div class="modal fade" id="editLeadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content" id="editModalContent"></div></div>
+</div>
+
+<div class="modal fade" id="convertLeadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content" id="convertModalContent"></div></div>
+</div>
+
+<form id="deleteForm" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+    <script>
+        // --- 1. FUNGSI UNTUK MEMBUKA MODAL EDIT & CONVERT ---
+        function openEditModal(id) {
+            fetch(`/Leads/Edit/${id}`, { cache: "no-store" }).then(res => res.text()).then(html => {
+                document.getElementById('editModalContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('editLeadModal')).show();
+            });
+        }
+
+        function openConvertModal(id) {
+            fetch(`/Leads/Convert/${id}`, { cache: "no-store" }).then(res => res.text()).then(html => {
+                document.getElementById('convertModalContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('convertLeadModal')).show();
+            });
+        }
+
+        // --- 2. FUNGSI HAPUS ---
+        function confirmDelete(id, name) {
+            if (confirm(`Hapus lead "${name}"?`)) {
+                const form = document.getElementById('deleteForm');
+                form.action = `/Leads/Delete/${id}`;
+                form.submit();
+            }
+        }
+
+        // --- 3. FUNGSI TANYA AI (Tahap 9) ---
+        function askAiAboutLead(leadId, leadName) {
+            // Set variabel global agar ai-chat.js tahu konteks halaman saat ini
+            window.aiContextType = 'Lead';
+            window.aiContextId = leadId;
+
+            // Buka widget AI jika belum terbuka
+            const win = document.getElementById('aiChatWindow');
+            if (win && !win.classList.contains('open')) {
+                toggleAiChat();
+            }
+
+            // Isi kolom input dengan prompt otomatis
+            const input = document.getElementById('aiChatInput');
+            if (input) {
+                input.value = `Tolong analisis prospek Lead bernama ${leadName} ini. Berikan rekomendasi langkah selanjutnya dan draf email follow-up.`;
+                
+                // Panggil fungsi kirim pesan setelah sedikit delay agar UI sempat render
+                setTimeout(() => {
+                    sendAiMessage();
+                }, 200);
+            }
+        }
+
+        // --- 4. EVENT DELEGATION UNTUK FORM SUBMIT (AJAX) ---
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!['createLeadForm', 'editLeadForm', 'convertLeadForm'].includes(form.id)) return;
+
+            e.preventDefault();
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerText;
+            
+            submitBtn.innerText = 'Memproses...';
+            submitBtn.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'RequestVerificationToken': formData.get('__RequestVerificationToken') }
+            })
+            .then(async res => {
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    let errorMsg = `Error (${res.status})`;
+                    try {
+                        const data = await res.json();
+                        errorMsg = data.errors ? data.errors.join('\n') : errorMsg;
+                    } catch(e) {}
+                    alert(errorMsg);
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+}

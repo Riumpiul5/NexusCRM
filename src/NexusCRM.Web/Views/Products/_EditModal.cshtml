@@ -1,0 +1,39 @@
+@model NexusCRM.Web.Models.Product.UpdateProductViewModel
+
+<div class="modal-header">
+    <h5 class="modal-title">Edit Produk</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<form id="editProductForm" asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="Sku" class="form-label">SKU <span class="text-danger">*</span></label>
+                <input asp-for="Sku" class="form-control" required style="text-transform: uppercase;" />
+            </div>
+            <div class="col-md-8 mb-3">
+                <label asp-for="Name" class="form-label">Nama Produk <span class="text-danger">*</span></label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="UnitPrice" class="form-label">Harga Satuan (Rp) <span class="text-danger">*</span></label>
+                <input asp-for="UnitPrice" type="number" class="form-control" min="0" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="TaxRate" class="form-label">Pajak (%) <span class="text-danger">*</span></label>
+                <input asp-for="TaxRate" type="number" class="form-control" min="0" max="100" required />
+            </div>
+        </div>
+        <div class="mb-3 form-check">
+            <input asp-for="IsActive" type="checkbox" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Produk Aktif (dapat dipilih saat membuat Quotation)</label>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="nx-btn nx-btn-outline" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="nx-btn nx-btn-primary">Simpan Perubahan</button>
+    </div>
+</form>

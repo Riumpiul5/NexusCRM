@@ -1,0 +1,65 @@
+@model NexusCRM.Application.Common.Models.SalesOrderDto
+@{
+    ViewData["Title"] = "Detail Sales Order";
+}
+
+<div class="nx-card">
+    <div class="d-flex justify-content-between mb-4">
+        <div>
+            <h2 class="m-0 text-navy">@Model.OrderNumber</h2>
+            <p class="text-muted mb-0">Tanggal Pesanan: @Model.OrderDate.ToString("dd MMMM yyyy")</p>
+        </div>
+        <div class="text-end">
+            <span class="nx-badge @(Model.Status == NexusCRM.Domain.Enums.SalesOrderStatus.Completed ? "nx-badge-active" : "nx-badge-prospect")">
+                Status: @Model.Status
+            </span>
+            
+            <div class="mt-2">
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 justify-content-end">
+                    <select name="status" class="form-select form-select-sm" style="width: 150px;">
+                        @foreach (var s in Enum.GetValues<NexusCRM.Domain.Enums.SalesOrderStatus>())
+                        {
+                            <option value="@s" selected="@(Model.Status == s)">@s</option>
+                        }
+                    </select>
+                    <button type="submit" class="nx-btn nx-btn-outline" style="padding: 4px 12px; font-size: 0.8rem;">Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h6 class="text-muted">Ditagihkan Kepada:</h6>
+            <h5 class="fw-bold">@Model.CustomerName</h5>
+        </div>
+    </div>
+
+    <table class="table table-bordered">
+        <thead style="background:#F8FAFC;">
+            <tr>
+                <th>Item</th>
+                <th class="text-end">Harga</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td class="text-end">Rp @item.UnitPrice.ToString("N0")</td>
+                    <td class="text-center">@item.Quantity</td>
+                    <td class="text-end fw-bold">Rp @item.LineTotal.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end fw-bold" style="font-size:1.1rem;">Total Tagihan</td>
+                <td class="text-end fw-bold text-success" style="font-size:1.2rem;">Rp @Model.TotalAmount.ToString("N0")</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

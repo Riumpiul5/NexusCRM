@@ -1,0 +1,262 @@
+:root {
+    --nx-navy: #173B67;
+    --nx-blue: #3987D8;
+    --nx-bg: #F5F7FB;
+    --nx-surface: #FFFFFF;
+    --nx-text: #1E2A3B;
+    --nx-muted: #6B7A90;
+    --nx-radius: 14px;
+    --nx-shadow: 0 10px 30px rgba(23, 59, 103, .08);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--nx-bg);
+    color: var(--nx-text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.nx-shell { display: flex; min-height: 100vh; }
+
+.nx-sidebar {
+    width: 260px;
+    flex: 0 0 260px;
+    background: linear-gradient(180deg, var(--nx-navy) 0%, #0F2A4C 100%);
+    color: #fff;
+    padding: 24px 20px;
+}
+
+.nx-brand { display: flex; align-items: center; gap: 12px; }
+.nx-brand__mark {
+    display: grid; place-items: center;
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--nx-blue); font-weight: 700;
+}
+.nx-brand__text { font-size: 1.1rem; font-weight: 700; letter-spacing: .3px; }
+.nx-brand__tagline { color: #9DB4D2; font-size: .78rem; margin: 10px 0 0; }
+
+.nx-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.nx-topbar {
+    height: 64px; display: flex; align-items: center;
+    padding: 0 28px; background: var(--nx-surface);
+    border-bottom: 1px solid #E3E9F2;
+}
+.nx-topbar__title { font-weight: 600; }
+
+.nx-content { padding: 28px; }
+
+.nx-hero__title { margin: 0; font-size: 1.6rem; color: var(--nx-navy); }
+.nx-hero__tagline { margin: 6px 0 24px; color: var(--nx-muted); }
+
+.nx-grid {
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.nx-card {
+    background: var(--nx-surface); border-radius: var(--nx-radius);
+    padding: 20px; box-shadow: var(--nx-shadow);
+    display: flex; flex-direction: column; gap: 8px;
+}
+.nx-card__label { color: var(--nx-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .6px; }
+.nx-card__value { font-size: 1.35rem; color: var(--nx-navy); }
+.nx-card__value.is-ok { color: #1E8E5A; }
+.nx-card__value.is-down { color: #C0392B; }
+
+.nx-note { margin-top: 26px; color: var(--nx-muted); font-size: .9rem; }
+.nx-note a { color: var(--nx-blue); }
+
+@media (max-width: 768px) {
+    .nx-shell { flex-direction: column; }
+    .nx-sidebar { width: 100%; flex: none; }
+}
+
+/* --- PREMIUM UI CUSTOM STYLES --- */
+.nx-nav-link {
+    display: flex; align-items: center; gap: 12px;
+    color: #9DB4D2; text-decoration: none; padding: 12px 16px;
+    border-radius: 8px; margin-bottom: 4px; transition: all 0.2s;
+}
+.nx-nav-link:hover, .nx-nav-link.active {
+    background: rgba(255, 255, 255, 0.1); color: #fff;
+}
+.nx-nav-link.active { background: var(--nx-blue); font-weight: 600; }
+
+.nx-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.nx-table th {
+    text-align: left; padding: 12px 16px; color: var(--nx-muted);
+    font-weight: 600; font-size: 0.85rem; border-bottom: 2px solid #E3E9F2;
+}
+.nx-table td {
+    padding: 16px; border-bottom: 1px solid #E3E9F2; vertical-align: middle;
+}
+.nx-table tbody tr:hover { background: #F8FAFC; }
+
+.nx-badge {
+    padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+}
+.nx-badge-active { background: #E3F9E5; color: #1E8E5A; }
+.nx-badge-inactive { background: #FDECEA; color: #C0392B; }
+.nx-badge-prospect { background: #E8F0FE; color: #1A73E8; }
+
+.nx-btn {
+    padding: 10px 20px; border-radius: 8px; font-weight: 600;
+    cursor: pointer; border: none; transition: 0.2s;
+}
+.nx-btn-primary { background: var(--nx-blue); color: #fff; }
+.nx-btn-primary:hover { background: #2A6CB3; }
+.nx-btn-outline { background: transparent; border: 1px solid #D1D9E2; color: var(--nx-text); }
+.nx-btn-outline:hover { background: #F5F7FB; }
+.nx-btn-danger { background: #C0392B; color: #fff; }
+
+/* Toast Container */
+#toast-container {
+    position: fixed; bottom: 20px; right: 20px; z-index: 1055;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.nx-toast {
+    background: #fff; border-left: 4px solid #1E8E5A; padding: 16px 20px;
+    border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+    min-width: 300px; animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+/* --- KANBAN BOARD STYLES --- */
+.kanban-board {
+    display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px;
+    min-height: calc(100vh - 200px);
+}
+.kanban-column {
+    flex: 0 0 300px; background: #F8FAFC; border-radius: 12px;
+    display: flex; flex-direction: column; max-height: 100%;
+    border: 1px solid #E3E9F2;
+}
+.kanban-column-header {
+    padding: 16px; border-bottom: 1px solid #E3E9F2;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.kanban-column-title { font-weight: 600; color: var(--nx-navy); font-size: 0.95rem; }
+.kanban-column-value { font-size: 0.8rem; color: var(--nx-muted); font-weight: 500; }
+.kanban-column-body {
+    padding: 12px; flex: 1; overflow-y: auto; min-height: 150px;
+}
+.kanban-card {
+    background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1px solid #E3E9F2;
+    cursor: grab; transition: box-shadow 0.2s, transform 0.2s;
+}
+.kanban-card:active { cursor: grabbing; }
+.kanban-card:hover { box-shadow: 0 4px 12px rgba(23, 59, 103, 0.1); transform: translateY(-2px); }
+.kanban-card-title { font-weight: 600; color: var(--nx-text); margin-bottom: 4px; font-size: 0.95rem; }
+.kanban-card-customer { font-size: 0.8rem; color: var(--nx-muted); margin-bottom: 12px; }
+.kanban-card-amount { font-weight: 700; color: #1E8E5A; font-size: 0.95rem; }
+.kanban-card-date { font-size: 0.75rem; color: var(--nx-muted); margin-top: 8px; }
+.kanban-card-actions { margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid #F5F7FB; padding-top: 8px; }
+.kanban-card-actions button { background: none; border: none; font-size: 0.8rem; cursor: pointer; color: var(--nx-blue); }
+.kanban-card-actions button.delete { color: #C0392B; }
+
+/* Highlight drop zone */
+.kanban-column-body.sortable-ghost { background: #E8F0FE; border: 2px dashed var(--nx-blue); }
+.kanban-column-body.sortable-drag { opacity: 0.5; }
+
+/* --- PRINT STYLES --- */
+@media print {
+    /* Sembunyikan elemen UI yang tidak perlu dicetak */
+    .nx-sidebar, 
+    .nx-topbar, 
+    .breadcrumb, 
+    .nx-btn, 
+    form, 
+    #toast-container,
+    .d-flex.justify-content-between button {
+        display: none !important;
+    }
+
+    /* Reset layout agar memenuhi kertas */
+    html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+    }
+
+    .nx-shell {
+        display: block !important;
+        min-height: auto !important;
+    }
+
+    .nx-main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        display: block !important;
+    }
+
+    .nx-content {
+        padding: 0 !important;
+    }
+
+    /* Hilangkan shadow dan border card agar bersih seperti dokumen */
+    .nx-card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Sesuaikan tabel untuk kertas */
+    .nx-table th, .nx-table td {
+        border-bottom: 1px solid #333 !important;
+        padding: 8px !important;
+        color: #000 !important;
+    }
+    
+    .nx-table thead {
+        display: table-header-group; /* Agar header tabel berulang jika lebih dari 1 halaman */
+    }
+
+    /* Set margin kertas */
+    @page {
+        margin: 1.5cm;
+    }
+}
+
+/* --- AI CHAT WIDGET --- */
+.ai-widget-toggle {
+    position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+    border-radius: 50%; background: var(--nx-blue); color: white;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(57, 135, 216, 0.4); cursor: pointer;
+    z-index: 1050; transition: transform 0.2s; font-size: 1.5rem;
+}
+.ai-widget-toggle:hover { transform: scale(1.05); }
+
+.ai-chat-window {
+    position: fixed; bottom: 100px; right: 30px; width: 380px; height: 550px;
+    background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    display: none; flex-direction: column; z-index: 1050; overflow: hidden;
+    border: 1px solid #E3E9F2;
+}
+.ai-chat-window.open { display: flex; animation: slideUp 0.3s ease-out; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.ai-chat-header {
+    background: var(--nx-navy); color: white; padding: 16px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.ai-chat-header button { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+
+.ai-chat-messages { flex: 1; padding: 16px; overflow-y: auto; background: #F8FAFC; display: flex; flex-direction: column; gap: 12px; }
+.ai-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.4; }
+.ai-msg.user { background: var(--nx-blue); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+.ai-msg.assistant { background: #fff; color: var(--nx-text); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #E3E9F2; white-space: pre-wrap; }
+
+.ai-chat-input { padding: 16px; border-top: 1px solid #E3E9F2; display: flex; gap: 8px; background: #fff; }
+.ai-chat-input input { flex: 1; border: 1px solid #D1D9E2; border-radius: 20px; padding: 10px 16px; outline: none; }
+.ai-chat-input button { background: var(--nx-blue); color: #fff; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.ai-chat-input button:disabled { opacity: 0.5; cursor: not-allowed; }

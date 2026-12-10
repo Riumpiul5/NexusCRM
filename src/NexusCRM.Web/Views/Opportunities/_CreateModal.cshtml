@@ -1,0 +1,61 @@
+@model NexusCRM.Web.Models.Opportunity.CreateOpportunityViewModel
+@{
+    // Kita perlu list customer dari ViewModel Index, tapi karena partial, kita bisa lewatkan via ViewBag atau inject service
+    // Untuk simplifikasi di View, kita asumsikan data customer diambil dari ViewBag yang diset di Index.cshtml
+    var customers = ViewBag.Customers as List<NexusCRM.Application.Common.Models.CustomerDto> ?? new();
+    var stages = ViewBag.Stages as List<NexusCRM.Application.Common.Models.KanbanColumnDto> ?? new();
+}
+
+<div class="modal fade" id="createOpportunityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="createOpportunityForm" asp-action="Create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Peluang Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Nama Peluang <span class="text-danger">*</span></label>
+                        <input asp-for="Name" class="form-control" placeholder="Contoh: Pengadaan Laptop 2024" required />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CustomerId" class="form-label">Customer <span class="text-danger">*</span></label>
+                        <select asp-for="CustomerId" class="form-select" required>
+                            <option value="">-- Pilih Customer --</option>
+                            @foreach (var c in customers)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CustomerId" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PipelineStageId" class="form-label">Tahapan (Stage) <span class="text-danger">*</span></label>
+                        <select asp-for="PipelineStageId" class="form-select" required>
+                            @foreach (var s in stages)
+                            {
+                                <option value="@s.StageId" selected="@(Model.PipelineStageId == s.StageId)">@s.StageName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="PipelineStageId" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Amount" class="form-label">Estimasi Nilai (Rp) <span class="text-danger">*</span></label>
+                            <input asp-for="Amount" type="number" class="form-control" min="0" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ExpectedCloseDate" class="form-label">Target Tutup</label>
+                            <input asp-for="ExpectedCloseDate" type="date" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="nx-btn nx-btn-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="nx-btn nx-btn-primary">Simpan Peluang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
